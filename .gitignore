@@ -19,7 +19,6 @@ env/
 # Jupyter Notebook
 .ipynb_checkpoints/
 
-# OS & local screenshots
+# OS
 .DS_Store
 Thumbs.db
-Screenshot*.png
