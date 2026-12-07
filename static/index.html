@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Churn Prediction</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Customer Churn Prediction</h1>
+        <p class="subtitle">Predict customer churn using structured customer details or free-form text.</p>
+      </div>
+      <div id="model-badge" class="badge badge-neutral">Checking model...</div>
+    </header>
+
+    <main class="layout">
+      <section class="card input-card">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="form-tab">Structured Form</button>
+          <button type="button" class="tab-btn" data-tab="text-tab">Text Input</button>
+        </div>
+
+        <!-- Text Input Tab -->
+        <div id="text-tab" class="tab-panel">
+          <div class="text-helper">
+            <p>Paste key-value pairs (e.g. <code>Contract: Month-to-month</code>) or a natural description. You can parse it into the form to review or predict directly.</p>
+            <div class="sample-chips">
+              <button type="button" class="chip" id="sample-text-kv">Load Key-Value Example</button>
+              <button type="button" class="chip" id="sample-text-nl">Load Natural Text Example</button>
+            </div>
+          </div>
+
+          <textarea id="raw-text" rows="8" placeholder="Example: Female customer, 4 months tenure, month-to-month contract, fiber optic internet, electronic check, monthly charges $89.50, no online security, no tech support, paperless billing."></textarea>
+
+          <div id="parse-status" class="status-banner hidden"></div>
+
+          <div class="actions">
+            <button type="button" id="btn-parse-review" class="btn btn-secondary">Parse &amp; Review in Form</button>
+            <button type="button" id="btn-parse-predict" class="btn btn-primary">Parse &amp; Predict</button>
+          </div>
+        </div>
+
+        <!-- Structured Form Tab -->
+        <div id="form-tab" class="tab-panel active">
+          <div class="form-toolbar">
+            <span class="toolbar-label">Quick Presets:</span>
+            <button type="button" class="chip" id="preset-high-risk">High-Risk Customer</button>
+            <button type="button" class="chip" id="preset-low-risk">Loyal Customer</button>
+          </div>
+
+          <form id="churn-form">
+            <fieldset>
+              <legend>Demographics</legend>
+              <div class="grid">
+                <label>
+                  Gender
+                  <select name="gender">
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                  </select>
+                </label>
+                <label>
+                  Senior Citizen
+                  <select name="SeniorCitizen">
+                    <option value="0">No (0)</option>
+                    <option value="1">Yes (1)</option>
+                  </select>
+                </label>
+                <label>
+                  Partner
+                  <select name="Partner">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                  </select>
+                </label>
+                <label>
+                  Dependents
+                  <select name="Dependents">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Account &amp; Billing</legend>
+              <div class="grid">
+                <label>
+                  Tenure (Months)
+                  <input type="number" name="tenure" min="0" max="120" value="12" required />
+                </label>
+                <label>
+                  Contract
+                  <select name="Contract">
+                    <option value="Month-to-month">Month-to-month</option>
+                    <option value="One year">One year</option>
+                    <option value="Two year">Two year</option>
+                  </select>
+                </label>
+                <label>
+                  Paperless Billing
+                  <select name="PaperlessBilling">
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </label>
+                <label>
+                  Payment Method
+                  <select name="PaymentMethod">
+                    <option value="Electronic check">Electronic check</option>
+                    <option value="Mailed check">Mailed check</option>
+                    <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                    <option value="Credit card (automatic)">Credit card (automatic)</option>
+                  </select>
+                </label>
+                <label>
+                  Monthly Charges ($)
+                  <input type="number" name="MonthlyCharges" step="0.01" min="0" value="70.00" required />
+                </label>
+                <label>
+                  Total Charges ($)
+                  <input type="number" name="TotalCharges" step="0.01" min="0" value="840.00" required />
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Subscribed Services</legend>
+              <div class="grid">
+                <label>
+                  Phone Service
+                  <select name="PhoneService">
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </label>
+                <label>
+                  Multiple Lines
+                  <select name="MultipleLines">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No phone service">No phone service</option>
+                  </select>
+                </label>
+                <label>
+                  Internet Service
+                  <select name="InternetService">
+                    <option value="Fiber optic">Fiber optic</option>
+                    <option value="DSL">DSL</option>
+                    <option value="No">No</option>
+                  </select>
+                </label>
+                <label>
+                  Online Security
+                  <select name="OnlineSecurity">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </label>
+                <label>
+                  Online Backup
+                  <select name="OnlineBackup">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </label>
+                <label>
+                  Device Protection
+                  <select name="DeviceProtection">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </label>
+                <label>
+                  Tech Support
+                  <select name="TechSupport">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </label>
+                <label>
+                  Streaming TV
+                  <select name="StreamingTV">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </label>
+                <label>
+                  Streaming Movies
+                  <select name="StreamingMovies">
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No internet service">No internet service</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="actions">
+              <button type="submit" class="btn btn-primary" id="btn-predict">Predict Churn</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Prediction Result Panel -->
+      <aside class="card result-card">
+        <h2>Prediction Result</h2>
+        <div id="result-placeholder" class="placeholder">
+          Submit the structured form or paste customer text to view churn risk and key drivers.
+        </div>
+
+        <div id="result-content" class="hidden">
+          <div class="verdict-row">
+            <div>
+              <span class="verdict-label">Churn Prediction</span>
+              <div id="verdict-value" class="verdict-value">--</div>
+            </div>
+            <span id="risk-badge" class="badge">--</span>
+          </div>
+
+          <div class="prob-section">
+            <div class="prob-header">
+              <span>Churn Probability</span>
+              <strong id="prob-text">0%</strong>
+            </div>
+            <div class="progress-track">
+              <div id="prob-bar" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="meta-line" id="model-meta"></div>
+
+          <h3>Top Risk Drivers</h3>
+          <ul id="drivers-list" class="drivers-list"></ul>
+        </div>
+
+        <div id="error-banner" class="status-banner status-error hidden"></div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
